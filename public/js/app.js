@@ -32,35 +32,7 @@
     }
   }
 
-  async function api(path, { method = 'GET', body, token } = {}) {
-    let res;
-    try {
-      res = await fetch(`/api${path}`, {
-        method,
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { 'X-Token': token } : {}),
-        },
-        body: body ? JSON.stringify(body) : undefined,
-      });
-    } catch {
-      const err = new Error('No pudimos conectarnos. Revisa tu internet e inténtalo de nuevo.');
-      err.network = true;
-      throw err;
-    }
-    let data = null;
-    try {
-      data = await res.json();
-    } catch {
-      /* sin cuerpo */
-    }
-    if (!res.ok) {
-      const err = new Error((data && data.error) || 'Algo salió mal. Inténtalo otra vez.');
-      err.status = res.status;
-      throw err;
-    }
-    return data;
-  }
+  const api = window.AmigoAPI; // llamadas a Supabase (ver js/api.js)
 
   let toastTimer = null;
   function toast(message) {
@@ -161,7 +133,7 @@
   }
 
   async function refresh() {
-    const data = await api(`/rooms/${encodeURIComponent(session.code)}/status`, { token: session.token });
+    const data = await api.status(session.code, session.token);
     render(data);
   }
 
@@ -257,8 +229,10 @@
       e.preventDefault();
       const form = e.currentTarget;
       submitForm(form, async () => {
-        const body = { title: new FormData(form).get('title') || '', ...readProfile(form) };
-        const { code, token } = await api('/rooms', { method: 'POST', body });
+        const { code, token } = await api.createRoom({
+          title: new FormData(form).get('title') || '',
+          ...readProfile(form),
+        });
         saveSession({ code, token });
         history.replaceState(null, '', location.pathname);
         form.reset();
@@ -273,10 +247,7 @@
       submitForm(form, async () => {
         const code = String(new FormData(form).get('code') || '').trim().toUpperCase();
         if (!/^[A-Z0-9]{3,10}$/.test(code)) throw new Error('Revisa el código de la sala.');
-        const { token } = await api(`/rooms/${encodeURIComponent(code)}/join`, {
-          method: 'POST',
-          body: readProfile(form),
-        });
+        const { token } = await api.joinRoom(code, readProfile(form));
         saveSession({ code, token });
         history.replaceState(null, '', location.pathname);
         form.reset();
@@ -325,11 +296,7 @@
     editForm.addEventListener('submit', (e) => {
       e.preventDefault();
       submitForm(editForm, async () => {
-        await api(`/rooms/${encodeURIComponent(session.code)}/me`, {
-          method: 'PUT',
-          body: readProfile(editForm),
-          token: session.token,
-        });
+        await api.updateMe(session.code, session.token, readProfile(editForm));
         await refresh();
         closeEdit();
         toast('Datos guardados ✅');
@@ -343,10 +310,7 @@
       const btn = $('#btn-start');
       btn.disabled = true;
       try {
-        await api(`/rooms/${encodeURIComponent(session.code)}/start`, {
-          method: 'POST',
-          token: session.token,
-        });
+        await api.start(session.code, session.token);
         await refresh();
       } catch (err) {
         toast(err.message);
@@ -358,10 +322,7 @@
     $('#btn-leave').addEventListener('click', async () => {
       if (!window.confirm('¿Seguro que quieres salir de la sala?')) return;
       try {
-        await api(`/rooms/${encodeURIComponent(session.code)}/me`, {
-          method: 'DELETE',
-          token: session.token,
-        });
+        await api.leave(session.code, session.token);
         dropSession('Saliste de la sala.');
       } catch (err) {
         toast(err.message);

@@ -1,13 +1,10 @@
 {
   "name": "amigo-secreto",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Sorteo de amigo secreto en familia: cada uno anota su nombre y 3 ideas de regalo, el admin comienza el sorteo y a cada uno le aparece su persona.",
-  "main": "server.js",
+  "description": "Sorteo de amigo secreto en familia. Página estática + Supabase como base de datos.",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js",
-    "test": "node --test"
+    "start": "node server.js"
   },
   "engines": {
     "node": ">=18"

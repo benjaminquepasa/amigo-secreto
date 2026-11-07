@@ -1,0 +1,3 @@
+# Netlify: publica la carpeta "public" tal cual (no hay build).
+[build]
+  publish = "public"
