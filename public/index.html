@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Amigo Secreto 🎁</title>
+  <meta name="description" content="Sorteo de amigo secreto en familia: cada uno anota su nombre y 3 ideas de regalo.">
+  <meta name="theme-color" content="#0f2f23">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎁%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="snow" id="snow" aria-hidden="true"></div>
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+
+  <main class="app">
+
+    <!-- ============ INICIO ============ -->
+    <section id="view-home" class="view" hidden>
+      <div class="hero">
+        <div class="hero-icon" aria-hidden="true">🎁</div>
+        <h1>Amigo Secreto</h1>
+        <p class="lead">Sorteen en familia, sin papelitos ni trampas. Cada uno anota su nombre y 3 ideas de regalo; al comenzar, a todos les aparece a quién le toca.</p>
+      </div>
+
+      <div class="card stack">
+        <button class="btn btn-primary" data-go="create">✨ Crear una sala</button>
+        <button class="btn btn-ghost" data-go="join">Tengo un código</button>
+      </div>
+
+      <ol class="how">
+        <li><span>1</span><p><strong>Una persona crea la sala</strong> y comparte el código o el link.</p></li>
+        <li><span>2</span><p><strong>Cada uno entra</strong>, escribe su nombre y 3 cosas que le gustaría recibir.</p></li>
+        <li><span>3</span><p><strong>El admin toca “Comenzar”</strong> y a cada uno le sale su amigo secreto. ¡Nadie más lo ve!</p></li>
+      </ol>
+    </section>
+
+    <!-- ============ CREAR SALA ============ -->
+    <section id="view-create" class="view" hidden>
+      <button class="back" data-go="home">← Volver</button>
+      <form id="form-create" class="card" novalidate>
+        <h2>Crea la sala</h2>
+        <p class="hint">Tú serás quien inicie el sorteo, pero <strong>no verás</strong> los nombres ni los regalos de los demás.</p>
+        <label class="field">
+          <span>Nombre de la sala <em>(opcional)</em></span>
+          <input name="title" type="text" maxlength="40" placeholder="Navidad en familia" autocomplete="off">
+        </label>
+        <div class="js-fields"></div>
+        <p class="form-error" role="alert" hidden></p>
+        <button class="btn btn-primary" type="submit">Crear sala y entrar</button>
+      </form>
+    </section>
+
+    <!-- ============ UNIRSE ============ -->
+    <section id="view-join" class="view" hidden>
+      <button class="back" data-go="home">← Volver</button>
+      <form id="form-join" class="card" novalidate>
+        <h2>Únete a la sala</h2>
+        <label class="field">
+          <span>Código de la sala</span>
+          <input name="code" type="text" maxlength="8" placeholder="Ej: K7M2P" autocomplete="off" autocapitalize="characters" spellcheck="false" class="code-input">
+        </label>
+        <div class="js-fields"></div>
+        <p class="form-error" role="alert" hidden></p>
+        <button class="btn btn-primary" type="submit">Entrar a la sala</button>
+      </form>
+    </section>
+
+    <!-- ============ SALA (ANTES DEL SORTEO) ============ -->
+    <section id="view-room" class="view" hidden>
+      <div class="card room-head">
+        <p class="eyebrow">Sala</p>
+        <h2 id="room-title"></h2>
+        <div class="share">
+          <div class="code-box">
+            <span class="label">Código</span>
+            <strong id="room-code"></strong>
+          </div>
+          <button class="btn btn-small btn-gold" id="btn-share" type="button">📨 Invitar</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Participantes listos: <span id="count" class="count"></span></h3>
+        <div class="dots" id="dots" aria-hidden="true"></div>
+        <p class="hint" id="count-hint"></p>
+
+        <div id="admin-box" hidden>
+          <button id="btn-start" class="btn btn-primary btn-big" type="button">🎲 Comenzar el sorteo</button>
+          <p class="hint">Nadie verá la lista completa, ni siquiera tú. Cada uno solo verá a quién le toca.</p>
+        </div>
+
+        <div id="wait-box" hidden>
+          <p class="waiting">Esperando que quien creó la sala comience el sorteo<span class="ellipsis" aria-hidden="true"></span></p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Tus datos</h3>
+        <div id="me-summary">
+          <p class="me-name" id="me-name"></p>
+          <ol class="wish-list small" id="me-wishes"></ol>
+        </div>
+        <button class="btn btn-ghost btn-small" id="btn-edit" type="button">✏️ Editar mis datos</button>
+
+        <form id="form-edit" novalidate hidden>
+          <div class="js-fields"></div>
+          <p class="form-error" role="alert" hidden></p>
+          <div class="row">
+            <button class="btn btn-primary btn-small" type="submit">Guardar</button>
+            <button class="btn btn-ghost btn-small" type="button" id="btn-cancel-edit">Cancelar</button>
+          </div>
+        </form>
+      </div>
+
+      <button class="link-danger" id="btn-leave" type="button" hidden>Salir de la sala</button>
+    </section>
+
+    <!-- ============ RESULTADO ============ -->
+    <section id="view-reveal" class="view" hidden>
+      <div class="card reveal-card">
+        <p class="eyebrow">¡El sorteo ya se hizo!</p>
+        <h2>Tu amigo secreto</h2>
+
+        <div id="reveal-closed">
+          <button id="btn-reveal" class="gift-btn" type="button">
+            <span class="gift-emoji" aria-hidden="true">🎁</span>
+            <span>Toca para descubrir</span>
+          </button>
+          <p class="hint">Asegúrate de que nadie esté mirando tu pantalla 👀</p>
+        </div>
+
+        <div id="reveal-open" hidden>
+          <p class="who-label">Tienes que regalarle a</p>
+          <p class="who" id="reveal-name"></p>
+          <p class="who-label">A esta persona le gustaría recibir</p>
+          <ul class="wish-list" id="reveal-wishes"></ul>
+          <button class="btn btn-ghost" id="btn-hide" type="button">🙈 Ocultar</button>
+        </div>
+      </div>
+      <p class="hint center">Guarda el secreto 🤫 Puedes volver a entrar a este link cuando quieras.</p>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Campos reutilizados en los formularios: nombre + 3 regalos -->
+  <template id="tpl-fields">
+    <label class="field">
+      <span>Tu nombre</span>
+      <input name="name" type="text" maxlength="30" placeholder="Ej: Benja" autocomplete="given-name">
+    </label>
+    <fieldset class="wishes">
+      <legend>3 cosas que te gustaría recibir</legend>
+      <label class="field wish"><span class="num">1</span><input name="wish1" type="text" maxlength="80" placeholder="Ej: Un libro de cocina" autocomplete="off"></label>
+      <label class="field wish"><span class="num">2</span><input name="wish2" type="text" maxlength="80" placeholder="Ej: Calcetines abrigados" autocomplete="off"></label>
+      <label class="field wish"><span class="num">3</span><input name="wish3" type="text" maxlength="80" placeholder="Ej: Una taza linda" autocomplete="off"></label>
+    </fieldset>
+  </template>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
