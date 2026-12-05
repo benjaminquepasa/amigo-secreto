@@ -1,0 +1,14 @@
+name: Mantener Supabase despierto
+on:
+  schedule:
+    - cron: '0 12 */3 * *'
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consulta liviana a Supabase
+        run: |
+          code=$(curl -sS -o /dev/null -w '%{http_code}' -X POST 'https://crhprfmwbfattbxfufxi.supabase.co/rest/v1/rpc/room_status' -H 'apikey: sb_publishable_oaHFj6UWJNLga0UbrEeNhQ_r_10ZR9A' -H 'Content-Type: application/json' -d '{"p_code":"ZZZZZ","p_token":"x"}')
+          echo "Respuesta de Supabase: $code"
+          if [ "$code" != "400" ] && [ "$code" != "200" ]; then exit 1; fi
